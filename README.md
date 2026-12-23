@@ -1,12 +1,14 @@
 # Car Vibration Checker
 
+**[Open the app](https://airworlds44.github.io/car-vibration-checker/)**
+
 **Does your car shake or vibrate at highway speed?** This free web app uses your phone to answer one question: does the shake follow the wheels, so should a garage check them first?
 
 Put the phone in a holder and drive at two steady speeds where you feel the vibration, for example 60 and 66 mph or 95 and 105 km/h. The app checks whether the shake comes once per wheel turn at both speeds. When it can't be sure, it says so.
 
 It is a first check and not a diagnosis. It never says a car is safe, names a wheel, or tells you what is broken. If a shake is sudden, violent or getting worse, stop safely and contact a mechanic.
 
-> **Status:** every automated test with simulated drives passes. It has **not been tested yet on a real phone, in a real browser or in a real car.** See [Test results](#test-results).
+> **Status:** every automated test with simulated drives passes, and the app has been tried in one real browser, Chrome 159 on Linux. It has **not been tested yet on a real phone or in a real car.** See [Test results](#test-results).
 
 - Plain HTML, CSS and JavaScript. No server code, no build step, no outside files.
 - Everything stays on the device. Positions are never saved or exported, only speed and GPS accuracy.
@@ -59,7 +61,7 @@ Needs Node.js 22 or newer.
     npm run test:stats # all random cases, 200 runs each
     node tests/run-stats.mjs 1000 engine   # more runs, only cases whose id starts with "engine"
 
-**In a real browser:** open `tests/` on your site or at `http://localhost:8080/tests/` and tap **Run 200 of each**. It runs the same cases inside that browser and names the browser at the top.
+**In a real browser:** open `tests/` on your site or at `http://localhost:8080/tests/` and tap **Run 200 of each**. It runs the same cases inside that browser and names the browser at the top. **Quick run, 20 of each** does fewer. To see the first screen at 320 pixels wide, in the dark theme and on its side, open `tests/sizes.html`.
 
 The synthetic drives (`tests/synth.js`) share no code with the app. They build a car, road, phone and GPS from scratch, with road noise, potholes, wandering speed, late and wrong GPS, uneven and rounded timestamps, lost and doubled readings, and values rounded to 0.1 as Chrome does.
 
@@ -69,7 +71,7 @@ Results for this version, on December 23, 2026.
 
 ### 1. Tested automatically
 
-**Not run in any browser.** These ran in Node.js 22.24.0 on Linux, which shares its JavaScript engine with Chrome but is not a browser. The screens ran in jsdom 26.1.0, a simulated page without layout. To test a real browser, open the `tests/` page in it.
+**The numbers in these tables** come from Node.js 22.24.0 on Linux, which shares its JavaScript engine with Chrome but is not a browser.
 
 | Must match at least 95% of the time (200 drives each) | Matched |
 | --- | --- |
@@ -107,7 +109,23 @@ Results for this version, on December 23, 2026.
 
 The two worst engine cases were chosen on purpose to be unlucky and are rare among all engines. They are why the app does not suggest cruise control. (The 3,000-drive figures were measured just before a small fix to how repeated readings are counted. The 200-drive figures were the same before and after it: 1 and 25.)
 
-Also passing: 22 checks of tyre sizes, CSV export and import giving exactly the same result, wording, privacy, search details and the offline file list, and 22 checks of the whole flow with a simulated phone. These cover permission order, every parked-check problem, the unchanging driving screen, crash recovery, results hidden while moving, demo labels and deleting data.
+Also passing: 22 checks of tyre sizes, CSV export and import giving exactly the same result, wording, privacy, search details and the offline file list, and 23 checks of the whole flow with a simulated phone, in jsdom 26.1.0, a simulated page without layout. These cover permission order, every parked-check problem, the unchanging driving screen, crash recovery, results hidden while moving, demo labels and deleting data.
+
+**In a real browser: Chrome 159 on Linux** (a computer without a screen or motion sensor; the browser reports itself as 159.0.0.0), on the public address:
+
+| Checked | Result |
+| --- | --- |
+| The same 29 cases on the test page, 20 drives each, 580 in all | All limits met. Every count was the same as in Node.js |
+| CSV export and import on the test page | Same result |
+| Opening a 2.3 MB recording in the app | Same result and same details as in Node.js |
+| All three demos | The expected result, each labelled as a demo |
+| Wrong and right tyre sizes | Explained, or accepted |
+| Start without a motion sensor | Says that the device sent no movement readings, and leaves nothing behind |
+| First screen at about 600 and 1280 pixels wide; at 320 pixels in the light and dark themes; at 667 by 340 pixels, on its side | Nothing cut off or overlapping |
+| Keyboard: Tab, Enter and Space through the first screens | Works, with a visible focus mark. Not every screen was tried |
+| Storing the app for use without internet | The app says that it is ready. Opening it with the internet off was not tried |
+
+The 200-drive runs were not finished in this browser. Two faults found this way were fixed and now have tests: a failed parked check left a false note about an unfinished drive, and deleting one drive claimed that nothing at all was left on the device.
 
 ### 2. Tested on a real device
 
@@ -115,7 +133,8 @@ Nothing yet.
 
 ### 3. Not tested
 
-- Any real browser: Safari, Chrome, Firefox, Edge or Samsung Internet, on any phone or computer. That includes layout, touch, screen readers, installing, offline use and the worker.
+- Any phone, and any browser except Chrome 159 on Linux: Safari, Firefox, Edge, Samsung Internet, and Chrome on Android, Windows or Mac.
+- Touch, screen readers, installing, and opening the app with the internet off.
 - Real sensors: the true reading rate, timing and rounding of each phone and browser.
 - Real screen lock, calls, app switching and battery saver.
 - Any real car.

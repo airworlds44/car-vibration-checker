@@ -384,7 +384,7 @@ on('confirm-yes', 'click', async () => {
   try { await (all ? store.deleteAll() : store.deleteDrives()); } catch { ok = !globalThis.indexedDB; }
   if (all) { $('tyre').value = ''; state.tyre = ''; say('tyre-error', ''); setUnit('kmh'); }
   await showSaved();
-  say('offline', ok ? 'Deleted. Nothing is left on this device.' : 'We could not delete it. Close other tabs of this app and try again.');
+  say('offline', ok ? (all ? 'Deleted. Nothing is left on this device.' : 'The drive is deleted.') : 'We could not delete it. Close other tabs of this app and try again.');
 });
 
 // ---------- install and offline ----------

@@ -221,8 +221,11 @@ test('whole drive: one unchanging screen, results only when parked, then a match
 
   // come back later: saved result is offered, then deleted
   const r = await openApp({}, p.keep); assert.match(r.text(), /last drive is saved/); await r.tap('saved-open'); await settle(40); await r.wait(2, { speed: null, hz: 0 }); assert.equal(r.screen(), 'result'); assert.match(r.text(), /follows your wheels/);
-  await r.tap('again'); await r.tap('delete'); assert.equal(r.$('confirm').open, true); r.$('confirm-yes').click(); await settle(40);
-  assert.equal(r.$('saved').hidden, true); assert.deepEqual(await dump(globalThis.indexedDB), { drives: [], pieces: [] }); assert.equal(globalThis.localStorage.length, 0);
+  await r.tap('again');
+  await r.tap('saved-delete'); r.$('confirm-yes').click(); await settle(40); // only the drive goes, so the message must not claim more
+  assert.equal(r.$('saved').hidden, true); assert.equal(r.$('offline').textContent, 'The drive is deleted.'); assert.equal(r.$('tyre').value, '205/55 R16'); assert.equal(globalThis.localStorage.length, 1);
+  await r.tap('delete'); assert.equal(r.$('confirm').open, true); r.$('confirm-yes').click(); await settle(40);
+  assert.equal(r.$('saved').hidden, true); assert.deepEqual(await dump(globalThis.indexedDB), { drives: [], pieces: [] }); assert.equal(globalThis.localStorage.length, 0); assert.match(r.$('offline').textContent, /Nothing is left/);
 });
 
 test('answering No never says match and never calls the car fine', async () => {
