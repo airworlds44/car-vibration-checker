@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Car Vibration Checker: does the shake follow your wheels?</title>
+<meta name="description" content="Does your car vibrate or shake at highway speed? This free app uses your phone to check whether the shake follows your wheels. Works offline, and your data stays on your phone.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Car Vibration Checker">
+<meta property="og:title" content="Car Vibration Checker: does the shake follow your wheels?">
+<meta property="og:description" content="Does your car vibrate or shake at highway speed? This free app uses your phone to check whether the shake follows your wheels. Works offline, and your data stays on your phone.">
+<meta name="twitter:card" content="summary">
+<meta name="application-name" content="Car Vibration Checker">
+<meta name="apple-mobile-web-app-title" content="Car Vibration">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0b4ea2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a2c5c" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="css/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Car Vibration Checker",
+  "description": "Checks whether a vibration felt in a car comes once per wheel turn, using a phone's motion sensor and GPS speed. It does not diagnose faults.",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript. Recording a drive needs a phone with a motion sensor and GPS.",
+  "isAccessibleForFree": true
+}
+</script>
+</head>
+<body>
+<noscript><p class="notice">This app needs JavaScript. Please turn it on in your browser settings and open the page again.</p></noscript>
+
+<main id="main">
+
+<!-- 1. Tyre size -->
+<section id="s-tyre" class="screen" aria-labelledby="h-tyre">
+  <header class="sign">
+    <div class="sign-text">
+      <h1 id="h-tyre" tabindex="-1">Does the shake follow your wheels?</h1>
+      <p>Take one drive with your phone in a holder. We check whether the shake comes once per wheel turn, so you know if a garage should look at the wheels first.</p>
+    </div>
+  </header>
+  <div class="page two">
+    <div>
+      <div id="missing" class="notice" hidden></div>
+      <div id="saved" class="notice" hidden>
+        <p id="saved-text"></p>
+        <div class="row"><button type="button" class="btn small" id="saved-open">Show result</button><button type="button" class="btn small quiet" id="saved-delete">Delete it</button></div>
+      </div>
+      <form id="tyre-form" novalidate>
+        <label class="field-label" for="tyre">Tyre size</label>
+        <p class="hint" id="tyre-hint">It is printed on the side of the tyre, for example 205/55 R16.</p>
+        <input id="tyre" name="tyre" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="next" maxlength="40" aria-describedby="tyre-hint tyre-error" placeholder="205/55 R16">
+        <p id="tyre-error" class="error" role="alert"></p>
+        <fieldset class="choice">
+          <legend class="field-label">Your speedometer shows</legend>
+          <label><input type="radio" name="unit" value="kmh" checked><span>km/h</span></label>
+          <label><input type="radio" name="unit" value="mph"><span>mph</span></label>
+        </fieldset>
+        <button type="submit" class="btn">Continue</button>
+      </form>
+    </div>
+    <figure class="tyre-fig">
+      <svg viewBox="0 0 340 210" role="img" aria-labelledby="tyre-pic">
+        <title id="tyre-pic">The side of a tyre. The size, 205/55 R16, is printed along the curve.</title>
+        <defs><path id="arc" d="M 45 208 A 125 125 0 0 1 295 208"/></defs>
+        <path class="rubber" d="M 8 208 A 162 162 0 0 1 332 208 Z"/>
+        <path class="rubber-line" d="M 22 208 A 148 148 0 0 1 318 208"/>
+        <path class="mark" d="M 87.7 102.3 A 134 134 0 0 1 252.3 102.3"/>
+        <path class="rim" d="M 78 208 A 92 92 0 0 1 262 208 Z"/>
+        <path class="spoke" d="M170 208 L170 122 M170 208 L100 158 M170 208 L240 158"/>
+        <circle class="hub" cx="170" cy="208" r="24"/>
+        <text class="on-tyre"><textPath href="#arc" startOffset="50%" text-anchor="middle">205/55 R16</textPath></text>
+      </svg>
+      <figcaption>Look for three numbers in this order. Letters after them, like 91V, don’t matter. If the front and back tyres differ, use the size from the end of the car where you feel the shake.</figcaption>
+    </figure>
+  </div>
+  <div class="page more">
+    <h2>Car vibration at highway speed?</h2>
+    <p>If your steering wheel, seat or floor shakes at about 60 mph or 100 km/h, Car Vibration Checker helps you find out whether the vibration keeps in step with the wheels. It is a first check before you visit a garage. It does not find the fault or tell you if the car is safe.</p>
+    <h2>No drive today?</h2>
+    <p>See what a result looks like, using made-up drives.</p>
+    <div class="row" id="demos"></div>
+    <h2>Have a saved recording?</h2>
+    <p>Open a file that you saved from this app before.</p>
+    <button type="button" class="btn quiet" id="import">Open a recording</button>
+    <input type="file" id="file" accept=".csv,text/csv,text/plain" hidden aria-label="Recording file">
+    <p id="import-error" class="error" role="alert"></p>
+    <h2>Your data</h2>
+    <p>Everything stays on this device. We save movement, speed and GPS accuracy, and never where you were.</p>
+    <div class="row"><button type="button" class="btn quiet" id="delete">Delete my data</button><button type="button" class="btn quiet" id="install" hidden>Install this app</button></div>
+    <p id="offline" class="hint" role="status"></p>
+  </div>
+</section>
+
+<!-- 2. The drive explained -->
+<section id="s-plan" class="screen" hidden aria-labelledby="h-plan">
+  <header class="sign"><div class="sign-text"><h1 id="h-plan" tabindex="-1">Plan the drive</h1><p>You will hold two steady speeds, about 2 minutes each.</p></div></header>
+  <div class="page">
+    <div class="speeds" aria-label="Example speeds">
+      <div class="plate"><span class="big" id="ex-1">95</span><span id="ex-u1">km/h</span></div>
+      <p>then</p>
+      <div class="plate"><span class="big" id="ex-2">105</span><span id="ex-u2">km/h</span></div>
+    </div>
+    <p class="centre hint">An example. Use speeds where you feel the shake.</p>
+    <ol class="steps">
+      <li><strong>Choose two speeds where you feel the shake.</strong> <span id="plan-gap"></span></li>
+      <li><strong>Hold each one for about 2 minutes.</strong> Keep it as steady as you safely can. Small changes don’t matter.</li>
+      <li><strong>Pick a smooth, open road.</strong> Avoid tunnels. Stay within the speed limit, and only do this if traffic allows.</li>
+      <li><strong>Can’t hold a speed? Just drive normally.</strong> Safety comes first, and you can always try again another day.</li>
+    </ol>
+    <form id="speed-form" class="helper" novalidate>
+      <label class="field-label" for="feel">Where do you feel the shake? <span class="hint">(optional)</span></label>
+      <div class="with-unit"><input id="feel" type="text" inputmode="numeric" maxlength="3" autocomplete="off" aria-describedby="feel-answer"><span id="feel-unit">km/h</span></div>
+      <p id="feel-answer" role="status"></p>
+    </form>
+    <div class="row end"><button type="button" class="btn quiet" data-go="tyre">Back</button><button type="button" class="btn" data-go="mount">Continue</button></div>
+  </div>
+</section>
+
+<!-- 3. Mount and promise -->
+<section id="s-mount" class="screen" hidden aria-labelledby="h-mount">
+  <header class="sign"><div class="sign-text"><h1 id="h-mount" tabindex="-1">Fix the phone in place</h1><p>Do this while you are parked.</p></div></header>
+  <div class="page">
+    <ul class="ticks">
+      <li>Put the phone in a firm holder near the windscreen. It must not swing, slide or rattle.</li>
+      <li>Plug it in if you can, and turn off battery saver.</li>
+      <li>Turn on Do Not Disturb, so calls don’t interrupt the recording.</li>
+    </ul>
+    <fieldset class="promises" aria-describedby="promise-error">
+      <legend>Please confirm all three</legend>
+      <label><input type="checkbox" id="p1"><span>I will not touch the phone while driving.</span></label>
+      <label><input type="checkbox" id="p2"><span>I will obey speed limits.</span></label>
+      <label><input type="checkbox" id="p3"><span>I will stop safely and contact a mechanic if the shake is sudden, violent or getting worse.</span></label>
+      <p id="promise-error" class="error" role="alert"></p>
+    </fieldset>
+    <p class="hint">When you tap Start, your phone may ask about motion and location. Choose Allow for both. If it asks, choose precise location.</p>
+    <div class="row end"><button type="button" class="btn quiet" data-go="plan">Back</button><button type="button" class="btn" id="start">Start</button></div>
+  </div>
+</section>
+
+<!-- 4. Parked check -->
+<section id="s-check" class="screen" hidden aria-labelledby="h-check">
+  <header class="sign"><div class="sign-text"><h1 id="h-check" tabindex="-1">Checking your phone</h1><p id="check-lead">Stay parked. This can take up to a minute.</p></div></header>
+  <div class="page">
+    <ul class="checks">
+      <li id="c-motion"><span class="state" aria-hidden="true"></span><span><strong>Movement</strong><span class="say">Checking</span></span></li>
+      <li id="c-gps"><span class="state" aria-hidden="true"></span><span><strong>GPS</strong><span class="say">Waiting for a signal</span></span></li>
+      <li id="c-screen"><span class="state" aria-hidden="true"></span><span><strong>Screen</strong><span class="say">Checking</span></span></li>
+    </ul>
+    <div id="check-more" role="status"></div>
+    <div class="row end"><button type="button" class="btn quiet" id="check-cancel">Cancel</button><button type="button" class="btn quiet" id="check-again" hidden>Check again</button><button type="button" class="btn" id="check-go" hidden>Begin the drive</button></div>
+  </div>
+</section>
+
+<!-- 5. Driving: one unchanging screen -->
+<section id="s-drive" class="screen drive" hidden aria-labelledby="h-drive">
+  <div class="drive-in">
+    <svg class="wheel" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle cx="60" cy="60" r="34"/><circle cx="60" cy="60" r="7"/><path d="M60 53V26M53.3 57.9 27.7 49.5M55.9 65.7 40 87.5M64.1 65.7 80 87.5M66.7 57.9 92.3 49.5"/></svg>
+    <h1 id="h-drive" tabindex="-1">Eyes on the road</h1>
+    <p>We are recording. This screen stays the same for the whole drive.</p>
+    <p>When you have parked, tap Stop.</p>
+    <button type="button" class="btn stop" id="stop">Stop</button>
+  </div>
+</section>
+
+<!-- 6a. Still moving -->
+<section id="s-moving" class="screen drive" hidden aria-labelledby="h-moving">
+  <div class="drive-in">
+    <h1 id="h-moving" tabindex="-1">Please park first</h1>
+    <p>Your recording is saved. The next step appears once the car has stopped.</p>
+  </div>
+</section>
+
+<!-- 6b. No GPS to tell -->
+<section id="s-parked" class="screen" hidden aria-labelledby="h-parked">
+  <header class="sign"><div class="sign-text"><h1 id="h-parked" tabindex="-1">Are you parked?</h1><p>There is no GPS signal right now, so we can’t tell.</p></div></header>
+  <div class="page"><button type="button" class="btn" id="parked-yes">Yes, I am parked</button></div>
+</section>
+
+<!-- 6c. The question -->
+<section id="s-felt" class="screen" hidden aria-labelledby="h-felt">
+  <header class="sign"><div class="sign-text"><h1 id="h-felt" tabindex="-1">Did you feel the shake during this drive?</h1></div></header>
+  <div class="page"><div class="yesno"><button type="button" class="btn" id="felt-yes">Yes</button><button type="button" class="btn" id="felt-no">No</button></div></div>
+</section>
+
+<section id="s-working" class="screen" hidden aria-labelledby="h-working">
+  <header class="sign"><div class="sign-text"><h1 id="h-working" tabindex="-1">Working it out</h1><p>This takes a few seconds.</p></div></header>
+</section>
+
+<!-- 7. Result -->
+<section id="s-result" class="screen" hidden aria-labelledby="h-result">
+  <p id="demo-flag" class="demo-flag" hidden><strong>Demo</strong> <span>This is a made-up drive. It says nothing about your car.</span></p>
+  <header class="sign"><div class="sign-text"><h1 id="h-result" tabindex="-1"></h1><p id="r-lead"></p></div></header>
+  <div class="page">
+    <div id="r-body"></div>
+    <h2 id="r-next-title"></h2>
+    <ul id="r-next" class="ticks"></ul>
+    <p class="notice stop-note">If the shake is sudden, violent or getting worse, stop safely and contact a mechanic. Don’t wait for another test.</p>
+    <details id="r-details"><summary>Details</summary>
+      <h3>Why you got this result</h3>
+      <ul id="r-why"></ul>
+      <h3>What was measured</h3>
+      <dl id="r-data"></dl>
+    </details>
+    <div class="row end"><button type="button" class="btn quiet" id="save-file">Save recording as a file</button><button type="button" class="btn" id="again">Back to start</button></div>
+    <p id="save-note" class="hint" role="status"></p>
+  </div>
+</section>
+
+<section id="s-error" class="screen" hidden aria-labelledby="h-error">
+  <header class="sign"><div class="sign-text"><h1 id="h-error" tabindex="-1">Something went wrong</h1><p>We could not work out a result from this recording.</p></div></header>
+  <div class="page"><p>Your recording is still saved on this device. Close the app, open it again and choose “Show result”.</p><button type="button" class="btn" data-go="tyre">Back to start</button></div>
+</section>
+</main>
+
+<dialog id="confirm" aria-labelledby="confirm-title">
+  <h2 id="confirm-title">Delete your data?</h2>
+  <p id="confirm-text">This removes your recording, your answers and your tyre size from this device. You can’t undo it.</p>
+  <div class="row end"><button type="button" class="btn quiet" id="confirm-no">Keep it</button><button type="button" class="btn" id="confirm-yes">Delete</button></div>
+</dialog>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

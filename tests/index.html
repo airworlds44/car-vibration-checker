@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Car Vibration Checker: tests in this browser</title>
+<link rel="stylesheet" href="../app/css/style.css">
+<link rel="icon" href="../app/icons/icon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="sign"><div class="sign-text"><h1>Tests in this browser</h1><p id="ua"></p></div></header>
+<main class="page">
+  <h2>1. Synthetic drives</h2>
+  <p>Runs the real analysis on made-up drives, in this browser. The full 200 runs can take several minutes on a phone.</p>
+  <div class="row"><button class="btn" type="button" data-runs="200">Run 200 of each</button><button class="btn quiet" type="button" data-runs="20">Quick run, 20 of each</button></div>
+  <p id="progress" role="status"></p>
+  <ul id="results"></ul>
+  <h2>2. This device</h2>
+  <p>Measures what this device and browser really give: movement readings, GPS and screen lock. Takes 20 seconds. Allow motion and location when asked. Nothing is saved.</p>
+  <button class="btn" type="button" id="probe">Check this device</button>
+  <dl id="device"></dl>
+</main>
+<script type="module" src="browser.js"></script>
+</body>
+</html>
