@@ -188,7 +188,7 @@ test('offline worker: after one visit every file is served without internet, fro
   new Function('self', 'caches', 'fetch', 'location', 'Request', readFileSync(new URL('sw.js', root), 'utf8'))(self, caches, net, new URL(scope), Req);
   const fire = async (n, extra = {}) => { let p; handlers[n]({ waitUntil: (x) => { p = x; }, respondWith: (x) => { p = x; }, ...extra }); return p; };
   await fire('install'); await fire('activate'); online = false;
-  assert.deepEqual([...stores.keys()].sort(), ['car-vibration-checker-v2', 'someone-elses-cache']);
+  assert.deepEqual([...stores.keys()].sort(), ['car-vibration-checker-v3', 'someone-elses-cache']);
   for (const p of ['', '?from=home', 'index.html', 'css/style.css', 'js/worker.js', 'js/app.js', 'icons/icon-192.png', 'manifest.webmanifest']) {
     const r = await fire('fetch', { request: { url: scope + p, method: 'GET', mode: 'cors' } }); assert.ok(r && (await r.arrayBuffer()).byteLength > 0, p);
   }

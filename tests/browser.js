@@ -8,6 +8,9 @@ import { makeDemo } from '../app/js/demo.js';
 
 const $ = (id) => document.getElementById(id);
 $('ua').textContent = navigator.userAgent;
+navigator.userAgentData?.getHighEntropyValues?.(['fullVersionList', 'platform']).then((d) => {
+  $('ua').textContent += ` | Exact version: ${(d.fullVersionList || []).map((b) => `${b.brand} ${b.version}`).join(', ')} on ${d.platform}`;
+}).catch(() => {});
 const cases = [...STAT_CASES, ...NOT_ENOUGH_CASES];
 const line = (status, text) => { const li = document.createElement('li'); li.textContent = `${status.toUpperCase()}: ${text}`; $('results').append(li); };
 

@@ -5,7 +5,7 @@ import { decide } from './analysis.js';
 const S = SETTINGS;
 const MILE = 1.609344;
 export const toUnit = (kmh, unit) => (unit === 'mph' ? kmh / MILE : kmh);
-export const speedText = (kmh, unit) => `${Math.round(toUnit(kmh, unit))} ${unit === 'mph' ? 'mph' : 'km/h'}`;
+export const speedText = (kmh, unit) => `${Math.round(toUnit(kmh, unit))}\u00a0${unit === 'mph' ? 'mph' : 'km/h'}`;
 const time = (s) => {
   const r = Math.round(s);
   if (r < 60) return `${r} seconds`;
@@ -100,7 +100,7 @@ export function describe(a, felt, unit) {
     for (const g of [...a.groups].sort((x, y) => x.speedKmh - y.speedKmh)) d.push([`Usable time at about ${speedText(g.speedKmh, unit)}`, `${time(g.seconds)}${g.checks.enoughTime ? '' : ` (needs ${S.peak.minUsableS} seconds)`}`]);
   } else d.push(['Usable time at a steady speed', '0 seconds']);
   const gps = a.gps;
-  d.push(['GPS quality', gps.fixes === 0 ? 'No signal' : `${gps.medianAccuracyM === null ? 'Unknown' : gps.medianAccuracyM <= 10 ? 'Good' : gps.medianAccuracyM <= S.gps.maxAccuracyM ? 'Fair' : 'Poor'}: usually within ${gps.medianAccuracyM === null ? '?' : Math.round(gps.medianAccuracyM)} m, longest gap ${Math.round(gps.longestGapS)} s, ${Math.round((100 * gps.poor) / gps.fixes)}% of readings not used`]);
+  d.push(['GPS quality', gps.fixes === 0 ? 'No signal' : `${gps.medianAccuracyM === null ? 'Unknown' : gps.medianAccuracyM <= 10 ? 'Good' : gps.medianAccuracyM <= S.gps.maxAccuracyM ? 'Fair' : 'Poor'}: usually within ${gps.medianAccuracyM === null ? '?' : Math.round(gps.medianAccuracyM)} m, longest gap ${Math.round(gps.longestGapS)}\u00a0s, ${Math.round((100 * gps.poor) / gps.fixes)}% of readings not used`]);
   if (a.interruptions) d.push(['Interruptions', `${a.interruptions}, for example a call or another app`]);
   for (const g of full) {
     if (g.peakOrder) d.push([`Strongest shake at about ${speedText(g.speedKmh, unit)}`, `${g.peakOrder.toFixed(2)} times per wheel turn (a match needs 0.95 to 1.05), seen in ${Math.round(100 * g.windowFraction)}% of the checks`]);

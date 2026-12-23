@@ -43,12 +43,25 @@ async function run(stores, mode, work) {
 }
 const span = (id) => IDBKeyRange.bound([id, 0], [id, Infinity]);
 
-/** Start a new drive. Only one is kept, so older ones are removed. */
+const remove = (tx, id) => { tx.objectStore('drives').delete(id); tx.objectStore('pieces').delete(span(id)); };
+const removeWhere = (tx, test) => {
+  const req = tx.objectStore('drives').getAll();
+  req.onsuccess = () => { for (const d of req.result) if (test(d)) remove(tx, d.id); };
+};
+
+/** Called when the parked check starts. An earlier drive stays until the new one really begins. */
 export const createDrive = (drive) => run(['drives', 'pieces'], 'readwrite', (tx) => {
-  tx.objectStore('drives').clear();
-  tx.objectStore('pieces').clear();
+  removeWhere(tx, (d) => d.status === 'checking' && d.id !== drive.id);
   tx.objectStore('drives').put(drive);
 });
+
+/** The drive has begun. Only one is kept, so older ones are removed now. */
+export const beginDrive = (drive) => run(['drives', 'pieces'], 'readwrite', (tx) => {
+  removeWhere(tx, (d) => d.id !== drive.id);
+  tx.objectStore('drives').put(drive);
+});
+
+export const deleteDrive = (id) => run(['drives', 'pieces'], 'readwrite', (tx) => remove(tx, id));
 
 export const updateDrive = (drive) => run(['drives'], 'readwrite', (tx) => { tx.objectStore('drives').put(drive); });
 
@@ -59,7 +72,7 @@ export const addPiece = (drive, seq, motion, gps) => run(['drives', 'pieces'], '
 
 export const latestDrive = () => run(['drives'], 'readonly', (tx, done) => {
   const req = tx.objectStore('drives').getAll();
-  req.onsuccess = () => done(req.result.sort((a, b) => b.id - a.id)[0] || null);
+  req.onsuccess = () => done(req.result.filter((d) => d.status !== 'checking').sort((a, b) => b.id - a.id)[0] || null);
 });
 
 /** Put the pieces of a drive back together. */

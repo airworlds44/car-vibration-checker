@@ -114,7 +114,8 @@ on('start', 'click', () => {
 for (const id of ['p1', 'p2', 'p3']) on(id, 'change', () => say('promise-error', ''));
 on('check-again', 'click', () => begin());
 on('check-cancel', 'click', async () => { await dropRecorder(); show('mount'); });
-on('check-go', 'click', () => show('drive'));
+const setOff = (r) => { r.begin(); show('drive'); };
+on('check-go', 'click', () => { if (state.recorder?.ready) setOff(state.recorder); });
 
 let checkTimer = null;
 const row = (id, st, text) => { const li = $(id); li.dataset.state = st; const s = li.querySelector('.say'); if (s.textContent !== text) s.textContent = text; };
@@ -151,7 +152,7 @@ function begin() {
 }
 
 function problem(title, tips) {
-  clearInterval(checkTimer);
+  dropRecorder(); // stop the sensors and forget the check
   say('h-check', 'Not ready yet'); say('check-lead', title);
   const list = make('ul'); for (const t of tips) list.append(make('li', t));
   $('check-more').replaceChildren(make('p', 'What to do'), list);
@@ -163,7 +164,7 @@ function checkUp(r) {
   if (state.recorder !== r) return;
   const c = r.check();
   if (r.ready) { // waiting for the driver to tap Begin; if the car sets off first, go to the calm screen by ourselves
-    if (state.shown === 'check' && c.movement === 'moving') show('drive');
+    if (state.shown === 'check' && c.movement === 'moving') setOff(r);
     if (state.shown === 'drive') clearInterval(checkTimer);
     return;
   }

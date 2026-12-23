@@ -128,7 +128,7 @@ export class Recorder {
   nullReadings = 0;
 
   constructor({ tyre, unit }) {
-    this.drive = { id: Date.now(), tyre, unit, felt: null, status: 'recording', breaks: [] };
+    this.drive = { id: Date.now(), tyre, unit, felt: null, status: 'checking', breaks: [] };
     this.movement = new MovementWatch((f) => {
       const t = f.t - this.#t0;
       if (t < -1000 || !this.running) return;
@@ -144,6 +144,14 @@ export class Recorder {
     addEventListener('pagehide', this.#onLeave);
     this.#queue = store.createDrive(this.drive).catch(() => { this.saving = 'failed'; });
     this.#timer = setInterval(() => this.save(), S.storage.flushMs);
+  }
+
+  /** The parked check is over and the drive begins. Until now nothing counts as a drive. */
+  begin() {
+    if (this.drive.status !== 'checking') return;
+    this.drive.status = 'recording';
+    const drive = structuredClone(this.drive);
+    this.#queue = this.#queue.then(() => store.beginDrive(drive)).catch(() => { this.saving = 'failed'; });
   }
 
   #onMotion = (e) => {
@@ -198,21 +206,23 @@ export class Recorder {
   }
 
   /** Stop the readings. GPS keeps running until the caller stops it, so results can wait until the car is parked. */
-  async stop() {
+  async stop({ keep = true } = {}) {
     this.running = false;
     clearInterval(this.#timer);
     removeEventListener('devicemotion', this.#onMotion);
     document.removeEventListener('visibilitychange', this.#onVisibility);
     removeEventListener('pagehide', this.#onLeave);
     this.screen.stop();
+    if (!keep) return;
     this.drive.status = 'stopped';
     await this.save();
   }
 
   async discard() {
-    await this.stop();
+    await this.stop({ keep: false });
     this.movement.stop();
-    await store.deleteDrives().catch(() => {});
+    await this.#queue;
+    await store.deleteDrive(this.drive.id).catch(() => {});
   }
 
   recording() {

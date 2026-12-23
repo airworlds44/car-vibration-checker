@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Car Vibration Checker: small screens side by side</title>
+<link rel="icon" href="../app/icons/icon.svg" type="image/svg+xml">
+<style>
+body { margin: 16px; font: 16px/1.5 system-ui, sans-serif; background: #8a919e; color: #000; }
+div { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+figure { margin: 0; } iframe { display: block; border: 0; background: #fff; }
+.dark { color-scheme: dark; } .light { color-scheme: light; }
+</style>
+</head>
+<body>
+<p>The app at 320 px wide, and in landscape. The dark one shows dark only in browsers that pass the frame's colour scheme on.</p>
+<div>
+<figure><figcaption>320 × 780, light</figcaption><iframe class="light" title="320 light" src="../app/" width="320" height="780"></iframe></figure>
+<figure><figcaption>320 × 780, dark</figcaption><iframe class="dark" title="320 dark" src="../app/" width="320" height="780"></iframe></figure>
+<figure><figcaption>667 × 340, landscape</figcaption><iframe class="light" title="landscape" src="../app/" width="667" height="340"></iframe></figure>
+</div>
+</body>
+</html>

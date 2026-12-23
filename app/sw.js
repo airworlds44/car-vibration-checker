@@ -1,5 +1,5 @@
 // Keeps a copy of the app on the device so it works without internet. Change VERSION whenever any file changes.
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = `car-vibration-checker-${VERSION}`;
 const FILES = [
   './', 'index.html', 'css/style.css', 'manifest.webmanifest',

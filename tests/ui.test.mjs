@@ -174,6 +174,17 @@ for (const [name, opts, run, title] of [
   });
 }
 
+test('a failed or cancelled parked check leaves no drive behind, and keeps the drive saved before', async () => {
+  const p = await openApp(); await toReady(p); await p.tap('check-go'); await p.wait(5, { speed: 20 }); await p.wait(3); await p.tap('stop'); await p.wait(2); await p.tap('felt-yes'); await p.wait(2);
+  const old = (await dump(globalThis.indexedDB)).drives[0].id;
+  const q = await openApp({}, p.keep); await toMount(q); for (const id of ['p1', 'p2', 'p3']) q.$(id).click();
+  await q.tap('start'); await q.wait(9, { hz: 0 }); assert.equal(q.$('h-check').textContent, 'Not ready yet'); await settle(40);
+  assert.deepEqual((await dump(globalThis.indexedDB)).drives.map((d) => d.id), [old]); assert.equal(q.watchers.size, 0, 'GPS is off again');
+  await q.tap('check-again'); await q.wait(8); assert.equal(q.$('h-check').textContent, 'Ready to drive'); await q.tap('check-cancel'); await settle(40);
+  assert.deepEqual((await dump(globalThis.indexedDB)).drives.map((d) => d.id), [old]);
+  const r = await openApp({}, p.keep); assert.match(r.text(), /last drive is saved/); assert.doesNotMatch(r.text(), /did not finish properly/);
+});
+
 test('without wake lock the driver is told how to keep the screen on, before the drive', async () => {
   const p = await openApp({ wakeLock: false }); await toReady(p); assert.match(p.text(), /Auto-Lock/); assert.match(p.text(), /Screen timeout/);
 });
